@@ -147,15 +147,12 @@ def solve_lp_problem(c1, c2, obj_type, constraints_list, is_int):
 
     cat = pulp.LpInteger if is_int_bool else pulp.LpContinuous
 
-    # Syntaxe positionnelle compatible (name, lowBound, upBound, cat)
+    # Positional signature: (name, lowBound, upBound, cat)
     x1 = pulp.LpVariable("x1", 0.0, None, cat)
     x2 = pulp.LpVariable("x2", 0.0, None, cat)
 
     prob += c1_f * x1 + c2_f * x2, "Objective"
 
-    # PuLP sanitizes constraint names (spaces, ':' ...), so we use simple
-    # internal names and keep the readable label for display only.
-    internal_names = {}
     for idx, c in enumerate(constraints_list):
         a1_f = float(c["a1"])
         a2_f = float(c["a2"])
@@ -163,15 +160,12 @@ def solve_lp_problem(c1, c2, obj_type, constraints_list, is_int):
         lhs = a1_f * x1 + a2_f * x2
         ctype = c["type"]
 
-        name = f"ctr_{idx}"
-        internal_names[c["label"]] = name
-
         if ctype == "<=":
-            prob += (lhs <= b_f, name)
+            prob += (lhs <= b_f, c["label"])
         elif ctype == ">=":
-            prob += (lhs >= b_f, name)
+            prob += (lhs >= b_f, c["label"])
         else:
-            prob += (lhs == b_f, name)
+            prob += (lhs == b_f, c["label"])
 
     prob.solve(pulp.PULP_CBC_CMD(msg=False))
 
@@ -192,15 +186,13 @@ def solve_lp_problem(c1, c2, obj_type, constraints_list, is_int):
         lhs_val = a1_f * sol_x1 + a2_f * sol_x2
         slack = b_f - lhs_val if ctype == "<=" else lhs_val - b_f
 
-        # Shadow price from dual (only meaningful for continuous LP)
         shadow_price = 0.0
-        name = internal_names[lbl]
-        if not is_int_bool and name in prob.constraints:
+        if not is_int_bool and lbl in prob.constraints:
             try:
-                sp = prob.constraints[name].pi
+                sp = prob.constraints[lbl].pi
                 if sp is not None:
                     shadow_price = sp
-            except AttributeError:
+            except Exception:
                 shadow_price = 0.0
 
         sensitivity_data.append({
@@ -214,7 +206,6 @@ def solve_lp_problem(c1, c2, obj_type, constraints_list, is_int):
         })
 
     return sol_x1, sol_x2, sol_z, sensitivity_data, status_str
-
 
 # Execute Solution
 x1_opt, x2_opt, z_opt, sens_df, solve_status = solve_lp_problem(c1, c2, objective_type, constraints, is_integer)
