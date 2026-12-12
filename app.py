@@ -6,7 +6,7 @@ import streamlit as st
 
 # --- CONFIGURATION DE LA PAGE ---
 st.set_page_config(
-    page_title="INSAT IMI - Optimization Workbench",
+    page_title="Optimisation - IMI4",
     page_icon="⚡",
     layout="wide",
 )
@@ -20,11 +20,11 @@ st.markdown(
 )
 
 st.markdown(
-    '<p>INSAT — Recherche Opérationnelle Workbench</p>',
+    '<p>Rayen Aouicha — TP Recherche Opérationnelle </p>',
     unsafe_allow_html=True,
 )
 st.markdown(
-    '<p>Plateforme Web d\'Optimisation Linéaire (TP1, TP2 & TP3 LINGO) — Filière IMI 4</p>',
+    '<p>Plateforme Web d\'Optimisation Linéaire (TP1, TP2 & TP3)</p>',
     unsafe_allow_html=True,
 )
 
@@ -33,8 +33,8 @@ st.sidebar.header("⚙️ Configuration du Problème")
 mode = st.sidebar.radio(
     "Mode d'utilisation",
     [
-        "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)",
-        "🎛️ Constructeur Personnalisé (2D)",
+        "📌 Cas d'Étude des TP",
+        "🎛️ Problème Personnalisé (2D)",
     ],
 )
 
@@ -46,16 +46,16 @@ constraints = []
 is_integer_default = False
 prob_title = ""
 
-if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)":
+if mode == "📌 Cas d'Étude des TP":
     selected_tp = st.sidebar.selectbox(
         "Choisir un exercice :",
         [
-            "TP1 - Exercice 1 (Maximisation z = 2x1 + 3x2)",
+            "TP1 - Exercice 1 (Maximisation z = 2*x1 + 3*x2)",
             "TP1 - Exercice 2 (KS Confection Textile)",
             "TP2 - Problème 1 (Production Artisanale)",
             "TP2 - Problème 2 (Minimisation Logistique)",
             "TP3 - Exercice 1 (CARCO : Véhicules & Location Machine)",
-            "TP3 - Exercice 2 (Problème de Transport : 3 Origines x 4 Destinations)"
+            "TP3 - Exercice 2 (Problème de 12 variables)"
         ],
     )
 
@@ -124,7 +124,7 @@ if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)":
         is_integer_default = True
 
     elif "TP3 - Exercice 2" in selected_tp:
-        prob_title = "TP3 - Exercice 2 : Problème de Transport (LINGO 3 Origines x 4 Destinations)"
+        prob_title = "TP3 - Exercice 2 : Problème de 12 variables)"
         var_names = [f"x{i}{j}" for i in range(1, 4) for j in range(1, 5)]
         costs = [
             [264.0, 130.0, 139.0, 160.0],
@@ -150,8 +150,8 @@ if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)":
             constraints.append({"label": f"Demande Destination D{j+1} (= {demandes[j]})", "coeffs": coeffs, "type": "=", "b": demandes[j]})
         is_integer_default = False
 
-else:  # CONSTRUCTEUR PERSONNALISÉ
-    prob_title = "Problème Personnalisé Sur Mesure (2D)"
+else:  # PROBLEME PERSONNALISÉ
+    prob_title = "Problème Personnalisé à 2 variables"
     var_names = ["x1", "x2"]
     objective_type = st.sidebar.selectbox("Objectif", ["Max", "Min"])
     c1 = float(st.sidebar.number_input("Coefficient x1", value=5.0))
