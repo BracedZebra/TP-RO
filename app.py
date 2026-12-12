@@ -6,7 +6,7 @@ import pandas as pd
 
 # --- CONFIGURATION DE LA PAGE ---
 st.set_page_config(
-    page_title="INSAT IMI - Optimization Workbench",
+    page_title="Rayen Aouicha - RO APP",
     page_icon="⚡",
     layout="wide"
 )
@@ -16,14 +16,14 @@ st.markdown("""
 
 """, unsafe_allow_html=True)
 
-st.markdown('<p>INSAT — Recherche Opérationnelle Workbench</p>', unsafe_allow_html=True)
-st.markdown('<p>Plateforme Web d\'Optimisation Linéaire (TP1, TP2 & TP3 LINGO) — Filière IMI 4</p>', unsafe_allow_html=True)
+st.markdown('<p>Rayen Aouicha — Recherche Opérationnelle </p>', unsafe_allow_html=True)
+st.markdown('<p>Plateforme Web d\'Optimisation Linéaire (TP1, TP2 & TP3) — Filière IMI 4</p>', unsafe_allow_html=True)
 
 # --- PANNEAU DE CONTRÔLE ---
 st.sidebar.header("⚙️ Configuration du Problème")
 mode = st.sidebar.radio(
     "Mode d'utilisation",
-    ["📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)", "🎛️ Constructeur Personnalisé (2D)"]
+    ["📌 Cas d'Étude (TP1 / TP2 / TP3)", "🎛️ Problème Personnalisé (2D)"]
 )
 
 # Structure des données
