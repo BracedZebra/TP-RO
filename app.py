@@ -117,9 +117,9 @@ if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)":
         prob_title = "TP3 - Exercice 2 : Problème de Transport (LINGO 3 Origines x 4 Destinations)"
         var_names = [f"x{i}{j}" for i in range(1, 4) for j in range(1, 5)]
         costs = [
-           ,
-           ,
-           
+            [264.0, 130.0, 139.0, 160.0],
+            [279.0, 244.0, 146.0, 307.0],
+            [200.0, 166.0, 66.0, 278.0]
         ]
         obj_coeffs = [costs[i][j] for i in range(3) for j in range(4)]
         objective_type = "Min"
