@@ -146,8 +146,10 @@ def solve_lp_problem(c1, c2, obj_type, constraints_list, is_int):
     prob = pulp.LpProblem("LP_Problem", sense)
 
     cat = pulp.LpInteger if is_int_bool else pulp.LpContinuous
-    x1 = pulp.LpVariable("x1", lowBound=0.0, cat=cat)
-    x2 = pulp.LpVariable("x2", lowBound=0.0, cat=cat)
+
+    # Syntaxe positionnelle compatible (name, lowBound, upBound, cat)
+    x1 = pulp.LpVariable("x1", 0.0, None, cat)
+    x2 = pulp.LpVariable("x2", 0.0, None, cat)
 
     prob += c1_f * x1 + c2_f * x2, "Objective"
 
@@ -307,8 +309,8 @@ with tab_code:
 
 # Instanciation du problème
 prob = pulp.LpProblem("Optimization", pulp.Lp{'Maximize' if objective_type == 'Max' else 'Minimize'})
-x1 = pulp.LpVariable("x1", lowBound=0, cat=pulp.Lp{'Integer' if is_integer else 'Continuous'})
-x2 = pulp.LpVariable("x2", lowBound=0, cat=pulp.Lp{'Integer' if is_integer else 'Continuous'})
+x1 = pulp.LpVariable("x1", 0, None, pulp.Lp{'Integer' if is_integer else 'Continuous'})
+x2 = pulp.LpVariable("x2", 0, None, pulp.Lp{'Integer' if is_integer else 'Continuous'})
 
 # Fonction objectif
 prob += {c1} * x1 + {c2} * x2
