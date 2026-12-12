@@ -252,6 +252,31 @@ st.subheader(f"📊 {prob_title}")
 if solve_status != "Optimal":
     st.warning(f"⚠️ Statut du solveur : {solve_status}")
 
+# 1. En-tête de la valeur Z optimale
+st.metric(f"Valeur Objectif Z ({objective_type})", f"{z_opt:,.2f} DTN")
+
+# 2. Affichage spécifique pour le problème de Transport (12 variables)
+if "Transport" in prob_title or len(var_names) == 12:
+    st.markdown("### 🚚 Matrice des Flux d'Expédition (3 Origines × 4 Destinations)")
+    
+    # Reconstruction de la matrice 3x4
+    matrix_data = {
+        "D1 (Dest 1)": [sol_vars["x11"], sol_vars["x21"], sol_vars["x31"]],
+        "D2 (Dest 2)": [sol_vars["x12"], sol_vars["x22"], sol_vars["x32"]],
+        "D3 (Dest 3)": [sol_vars["x13"], sol_vars["x23"], sol_vars["x33"]],
+        "D4 (Dest 4)": [sol_vars["x14"], sol_vars["x24"], sol_vars["x34"]],
+    }
+    df_matrix = pd.DataFrame(matrix_data, index=["O1 (Origine 1)", "O2 (Origine 2)", "O3 (Origine 3)"])
+    
+    # Affichage de la matrice mise en valeur
+    st.dataframe(df_matrix.style.highlight_between(left=0.01, right=100.0, color="#6B1D2F"), use_container_width=True)
+
+    # Grille complète des 12 cartes métriques dans un menu déroulant
+    with st.expander("📍 Voir les 12 variables sous forme de cartes métriques (4 par ligne)"):
+        grid_cols = st.columns(4)
+        for idx, vname in enumerate(var_names):
+            grid_cols[idx % 4].metric(f"{vname}", f"{sol_vars[vname]:,.2f}")
+
 # Métriques synthétiques
 num_metrics = min(len(var_names) + 1, 5)
 cols = st.columns(num_metrics)
