@@ -124,7 +124,7 @@ if mode == "📌 Cas d'Étude des TP":
         is_integer_default = True
 
     elif "TP3 - Exercice 2" in selected_tp:
-        prob_title = "TP3 - Exercice 2 : Problème de 12 variables)"
+        prob_title = "TP3 - Exercice 2 : Problème de 12 variables"
         var_names = [f"x{i}{j}" for i in range(1, 4) for j in range(1, 5)]
         costs = [
             [264.0, 130.0, 139.0, 160.0],
