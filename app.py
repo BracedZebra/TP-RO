@@ -1,6 +1,7 @@
 import pandas as pd
 import plotly.graph_objects as go
 import pulp
+import numpy as np
 import streamlit as st
 
 # --- CONFIGURATION DE LA PAGE ---
@@ -23,8 +24,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.markdown(
-    '<p>Plateforme Web d\'Optimisation Linéaire (TP1, TP2 & TP3'
-    ' LINGO) — Filière IMI 4</p>',
+    '<p>Plateforme Web d\'Optimisation Linéaire (TP1, TP2 & TP3 LINGO) — Filière IMI 4</p>',
     unsafe_allow_html=True,
 )
 
@@ -55,10 +55,7 @@ if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)":
             "TP2 - Problème 1 (Production Artisanale)",
             "TP2 - Problème 2 (Minimisation Logistique)",
             "TP3 - Exercice 1 (CARCO : Véhicules & Location Machine)",
-            (
-                "TP3 - Exercice 2 (Problème de Transport : 3 Origines x 4"
-                " Destinations)"
-            ),
+            "TP3 - Exercice 2 (Problème de Transport : 3 Origines x 4 Destinations)"
         ],
     )
 
@@ -68,24 +65,9 @@ if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)":
         obj_coeffs = [2.0, 3.0]
         objective_type = "Max"
         constraints = [
-            {
-                "label": "R1: Contrainte 1",
-                "coeffs": [1.0, 6.0],
-                "type": "<=",
-                "b": 30.0,
-            },
-            {
-                "label": "R2: Contrainte 2",
-                "coeffs": [2.0, 2.0],
-                "type": "<=",
-                "b": 15.0,
-            },
-            {
-                "label": "R3: Contrainte 3",
-                "coeffs": [4.0, 1.0],
-                "type": "<=",
-                "b": 24.0,
-            },
+            {"label": "R1: Contrainte 1", "coeffs": [1.0, 6.0], "type": "<=", "b": 30.0},
+            {"label": "R2: Contrainte 2", "coeffs": [2.0, 2.0], "type": "<=", "b": 15.0},
+            {"label": "R3: Contrainte 3", "coeffs": [4.0, 1.0], "type": "<=", "b": 24.0}
         ]
         is_integer_default = False
 
@@ -95,24 +77,9 @@ if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)":
         obj_coeffs = [7.0, 10.0, 12.0]
         objective_type = "Max"
         constraints = [
-            {
-                "label": "M1: Filature (<=120h)",
-                "coeffs": [3.0, 2.0, 4.0],
-                "type": "<=",
-                "b": 120.0,
-            },
-            {
-                "label": "M2: Tissage (<=150h)",
-                "coeffs": [8.0, 7.0, 4.0],
-                "type": "<=",
-                "b": 150.0,
-            },
-            {
-                "label": "M3: Ennoblissement (<=100h)",
-                "coeffs": [0.7, 0.6, 0.3],
-                "type": "<=",
-                "b": 100.0,
-            },
+            {"label": "M1: Filature (<=120h)", "coeffs": [3.0, 2.0, 4.0], "type": "<=", "b": 120.0},
+            {"label": "M2: Tissage (<=150h)", "coeffs": [8.0, 7.0, 4.0], "type": "<=", "b": 150.0},
+            {"label": "M3: Ennoblissement (<=100h)", "coeffs": [0.7, 0.6, 0.3], "type": "<=", "b": 100.0}
         ]
         is_integer_default = False
 
@@ -122,119 +89,47 @@ if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)":
         obj_coeffs = [20.0, 60.0]
         objective_type = "Max"
         constraints = [
-            {
-                "label": "C1: Charge de travail",
-                "coeffs": [-1.0, 4.0],
-                "type": "<=",
-                "b": 160.0,
-            },
-            {
-                "label": "C2: Écart de production",
-                "coeffs": [1.0, -1.0],
-                "type": "<=",
-                "b": 30.0,
-            },
-            {
-                "label": "C3: Plafond global",
-                "coeffs": [1.0, 1.0],
-                "type": "<=",
-                "b": 80.0,
-            },
+            {"label": "C1: Charge de travail", "coeffs": [-1.0, 4.0], "type": "<=", "b": 160.0},
+            {"label": "C2: Écart de production", "coeffs": [1.0, -1.0], "type": "<=", "b": 30.0},
+            {"label": "C3: Plafond global", "coeffs": [1.0, 1.0], "type": "<=", "b": 80.0}
         ]
         is_integer_default = False
 
     elif "TP2 - Problème 2" in selected_tp:
-        prob_title = (
-            "TP2 - Problème 2 : Minimisation Logistique (Coussinets & Paliers)"
-        )
+        prob_title = "TP2 - Problème 2 : Minimisation Logistique (Coussinets & Paliers)"
         var_names = ["xCoussinets", "xPaliers"]
         obj_coeffs = [7.0, 10.0]
         objective_type = "Min"
         constraints = [
-            {
-                "label": "C1: Demande min Coussinets (A)",
-                "coeffs": [1.0, 0.0],
-                "type": ">=",
-                "b": 4000.0,
-            },
-            {
-                "label": "C2: Demande min Paliers (B)",
-                "coeffs": [0.0, 1.0],
-                "type": ">=",
-                "b": 5000.0,
-            },
-            {
-                "label": "C3: Matière première",
-                "coeffs": [2.0, 3.0],
-                "type": ">=",
-                "b": 36000.0,
-            },
-            {
-                "label": "C4: Main d'œuvre max",
-                "coeffs": [1.0, 0.5],
-                "type": "<=",
-                "b": 10000.0,
-            },
+            {"label": "C1: Demande min Coussinets (A)", "coeffs": [1.0, 0.0], "type": ">=", "b": 4000.0},
+            {"label": "C2: Demande min Paliers (B)", "coeffs": [0.0, 1.0], "type": ">=", "b": 5000.0},
+            {"label": "C3: Matière première", "coeffs": [2.0, 3.0], "type": ">=", "b": 36000.0},
+            {"label": "C4: Main d'œuvre max", "coeffs": [1.0, 0.5], "type": "<=", "b": 10000.0}
         ]
         is_integer_default = False
 
     elif "TP3 - Exercice 1" in selected_tp:
-        prob_title = (
-            "TP3 - Exercice 1 : Modèle CARCO (Véhicules & Location Machine)"
-        )
+        prob_title = "TP3 - Exercice 1 : Modèle CARCO (Véhicules & Location Machine)"
         var_names = ["Voiture", "Camion", "Machine1"]
         obj_coeffs = [300.0, 400.0, -50.0]
         objective_type = "Max"
         constraints = [
-            {
-                "label": "Machine de type 2 (<=73)",
-                "coeffs": [0.6, 0.7, 0.0],
-                "type": "<=",
-                "b": 73.0,
-            },
-            {
-                "label": "Acier disponible (<=260t)",
-                "coeffs": [2.0, 3.0, 0.0],
-                "type": "<=",
-                "b": 260.0,
-            },
-            {
-                "label": "Machine de type 1 (0.8v + c <= m1)",
-                "coeffs": [0.8, 1.0, -1.0],
-                "type": "<=",
-                "b": 0.0,
-            },
-            {
-                "label": "Demande min Voitures (>=88)",
-                "coeffs": [1.0, 0.0, 0.0],
-                "type": ">=",
-                "b": 88.0,
-            },
-            {
-                "label": "Demande min Camions (>=26)",
-                "coeffs": [0.0, 1.0, 0.0],
-                "type": ">=",
-                "b": 26.0,
-            },
-            {
-                "label": "Plafond location Machine 1 (<=98)",
-                "coeffs": [0.0, 0.0, 1.0],
-                "type": "<=",
-                "b": 98.0,
-            },
+            {"label": "Machine de type 2 (<=73)", "coeffs": [0.6, 0.7, 0.0], "type": "<=", "b": 73.0},
+            {"label": "Acier disponible (<=260t)", "coeffs": [2.0, 3.0, 0.0], "type": "<=", "b": 260.0},
+            {"label": "Machine de type 1 (0.8v + c <= m1)", "coeffs": [0.8, 1.0, -1.0], "type": "<=", "b": 0.0},
+            {"label": "Demande min Voitures (>=88)", "coeffs": [1.0, 0.0, 0.0], "type": ">=", "b": 88.0},
+            {"label": "Demande min Camions (>=26)", "coeffs": [0.0, 1.0, 0.0], "type": ">=", "b": 26.0},
+            {"label": "Plafond location Machine 1 (<=98)", "coeffs": [0.0, 0.0, 1.0], "type": "<=", "b": 98.0}
         ]
         is_integer_default = True
 
     elif "TP3 - Exercice 2" in selected_tp:
-        prob_title = (
-            "TP3 - Exercice 2 : Problème de Transport (LINGO 3 Origines x 4"
-            " Destinations)"
-        )
+        prob_title = "TP3 - Exercice 2 : Problème de Transport (LINGO 3 Origines x 4 Destinations)"
         var_names = [f"x{i}{j}" for i in range(1, 4) for j in range(1, 5)]
         costs = [
             [264.0, 130.0, 139.0, 160.0],
             [279.0, 244.0, 146.0, 307.0],
-            [200.0, 166.0, 66.0, 278.0],
+            [200.0, 166.0, 66.0, 278.0]
         ]
         obj_coeffs = [costs[i][j] for i in range(3) for j in range(4)]
         objective_type = "Min"
@@ -245,24 +140,14 @@ if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)":
             coeffs = [0.0] * 12
             for j in range(4):
                 coeffs[i * 4 + j] = 1.0
-            constraints.append({
-                "label": f"Offre Origine O{i+1} (= {offres[i]})",
-                "coeffs": coeffs,
-                "type": "=",
-                "b": offres[i],
-            })
+            constraints.append({"label": f"Offre Origine O{i+1} (= {offres[i]})", "coeffs": coeffs, "type": "=", "b": offres[i]})
 
         demandes = [10.0, 14.0, 7.0, 4.0]
         for j in range(4):
             coeffs = [0.0] * 12
             for i in range(3):
                 coeffs[i * 4 + j] = 1.0
-            constraints.append({
-                "label": f"Demande Destination D{j+1} (= {demandes[j]})",
-                "coeffs": coeffs,
-                "type": "=",
-                "b": demandes[j],
-            })
+            constraints.append({"label": f"Demande Destination D{j+1} (= {demandes[j]})", "coeffs": coeffs, "type": "=", "b": demandes[j]})
         is_integer_default = False
 
 else:  # CONSTRUCTEUR PERSONNALISÉ
@@ -280,9 +165,7 @@ else:  # CONSTRUCTEUR PERSONNALISÉ
         a1_val = float(col_a.number_input(f"a1_{i+1}", value=1.0, key=f"a1_{i}"))
         a2_val = float(col_b.number_input(f"a2_{i+1}", value=1.0, key=f"a2_{i}"))
         ctype = col_c.selectbox("Type", ["<=", ">=", "="], key=f"type_{i}")
-        b_val = float(
-            st.sidebar.number_input(f"Limite b_{i+1}", value=10.0, key=f"b_{i}")
-        )
+        b_val = float(st.sidebar.number_input(f"Limite b_{i+1}", value=10.0, key=f"b_{i}"))
         constraints.append({
             "label": f"Contrainte {i+1}",
             "coeffs": [a1_val, a2_val],
@@ -307,16 +190,12 @@ def solve_general_lp(var_list, c_list, obj_type, constraints_list, is_int):
     lp_vars = {v: pulp.LpVariable(v, 0.0, None, cat) for v in var_list}
 
     prob += (
-        pulp.lpSum([
-            c_list[i] * lp_vars[var_list[i]] for i in range(len(var_list))
-        ]),
+        pulp.lpSum([c_list[i] * lp_vars[var_list[i]] for i in range(len(var_list))]),
         "Objective",
     )
 
     for c in constraints_list:
-        lhs = pulp.lpSum(
-            [c["coeffs"][i] * lp_vars[var_list[i]] for i in range(len(var_list))]
-        )
+        lhs = pulp.lpSum([c["coeffs"][i] * lp_vars[var_list[i]] for i in range(len(var_list))])
         if c["type"] == "<=":
             prob += (lhs <= c["b"], c["label"])
         elif c["type"] == ">=":
@@ -338,9 +217,7 @@ def solve_general_lp(var_list, c_list, obj_type, constraints_list, is_int):
     sensitivity_data = []
     for c in constraints_list:
         lbl = c["label"]
-        lhs_val = sum([
-            c["coeffs"][i] * sol_values[var_list[i]] for i in range(len(var_list))
-        ])
+        lhs_val = sum([c["coeffs"][i] * sol_values[var_list[i]] for i in range(len(var_list))])
         slack = c["b"] - lhs_val if c["type"] == "<=" else lhs_val - c["b"]
 
         shadow_price = 0.0
@@ -357,9 +234,7 @@ def solve_general_lp(var_list, c_list, obj_type, constraints_list, is_int):
             "Consommation": round(lhs_val, 2),
             "Limite (b)": c["b"],
             "Écart (Slack)": round(abs(slack), 2),
-            "Statut": (
-                "Saturée (Goulot)" if abs(slack) < 1e-4 else "Non-saturée"
-            ),
+            "Statut": "Saturée (Goulot)" if abs(slack) < 1e-4 else "Non-saturée",
             "Prix d'Ombre (Dual)": round(shadow_price, 4),
         })
 
