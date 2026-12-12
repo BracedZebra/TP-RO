@@ -47,7 +47,7 @@ mode = st.sidebar.radio(
     ["📌 Cas d'Étude Présélectionnés (TP1 / TP2)", "🎛️ Constructeur Modulaire (Problème Personnalisé)"]
 )
 
-# Define problem data structures
+# Initialize variables
 c1, c2 = 0.0, 0.0
 objective_type = "Max"
 constraints = []
@@ -77,7 +77,7 @@ if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2)":
 
     elif "TP1 - Exercice 2" in selected_tp:
         prob_title = "TP1 - Exercice 2 : Optimisation Textile (Plan Coton / Soie)"
-        c1, c2 = 12.0, 14.0  # Reduced 2D model (x2: Coton, x3: Soie)
+        c1, c2 = 12.0, 14.0
         objective_type = "Max"
         constraints = [
             {"label": "M1: Filature", "a1": 2.0, "a2": 4.0, "type": "<=", "b": 120.0},
@@ -106,24 +106,24 @@ if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2)":
             {"label": "C4: Main d'œuvre max", "a1": 1.0, "a2": 0.5, "type": "<=", "b": 10000.0}
         ]
 
-else:  # MODULAR CUSTOM BUILDER
+else:  # CONSTRUCTEUR PERSONNALISÉ
     prob_title = "Problème Personnalisé Sur Mesure"
 
     st.sidebar.subheader("1. Fonction Objectif")
     objective_type = st.sidebar.selectbox("Objectif", ["Max", "Min"])
-    c1 = st.sidebar.number_input("Coefficient x1 (c1)", value=5.0, step=1.0)
-    c2 = st.sidebar.number_input("Coefficient x2 (c2)", value=4.0, step=1.0)
+    c1 = float(st.sidebar.number_input("Coefficient x1 (c1)", value=5.0, step=1.0))
+    c2 = float(st.sidebar.number_input("Coefficient x2 (c2)", value=4.0, step=1.0))
 
     st.sidebar.subheader("2. Contraintes")
     num_constraints = st.sidebar.slider("Nombre de contraintes", 1, 5, 2)
 
     for i in range(num_constraints):
         st.sidebar.markdown(f"**Contrainte {i+1}**")
-        col_a, col_b, col_c = st.sidebar.columns([2, 2, 2])
-        a1_val = col_a.number_input(f"a1_{i+1}", value=1.0, key=f"a1_{i}")
-        a2_val = col_b.number_input(f"a2_{i+1}", value=1.0, key=f"a2_{i}")
+        col_a, col_b, col_c = st.sidebar.columns(3)
+        a1_val = float(col_a.number_input(f"a1_{i+1}", value=1.0, key=f"a1_{i}"))
+        a2_val = float(col_b.number_input(f"a2_{i+1}", value=1.0, key=f"a2_{i}"))
         ctype = col_c.selectbox("Type", ["<=", ">=", "="], key=f"type_{i}")
-        b_val = st.sidebar.number_input(f"Limite b_{i+1}", value=10.0, key=f"b_{i}")
+        b_val = float(st.sidebar.number_input(f"Limite b_{i+1}", value=10.0, key=f"b_{i}"))
         constraints.append({
             "label": f"Contrainte {i+1}",
             "a1": a1_val,
@@ -132,70 +132,86 @@ else:  # MODULAR CUSTOM BUILDER
             "b": b_val
         })
 
-# Integer Variable Option
+# Option variables entières
 is_integer = st.sidebar.checkbox("🔒 Forcer variables entières (MILP / IP)", value=False)
 
 
-# --- SOLVER ENGINE (PuLP Integration) ---
+# --- SOLVER ENGINE (PuLP Robust Solver) ---
 def solve_lp_problem(c1, c2, obj_type, constraints_list, is_int):
+    c1_f = float(c1)
+    c2_f = float(c2)
+    is_int_bool = bool(is_int)
+
     sense = pulp.LpMaximize if obj_type == "Max" else pulp.LpMinimize
     prob = pulp.LpProblem("LP_Problem", sense)
 
-    cat = pulp.LpInteger if is_int else pulp.LpContinuous
-    x1 = pulp.LpVariable("x1", lowBound=0, cat=cat)
-    x2 = pulp.LpVariable("x2", lowBound=0, cat=cat)
+    cat = pulp.LpInteger if is_int_bool else pulp.LpContinuous
+    x1 = pulp.LpVariable("x1", lowBound=0.0, cat=cat)
+    x2 = pulp.LpVariable("x2", lowBound=0.0, cat=cat)
 
-    prob += c1 * x1 + c2 * x2, "Objective"
+    prob += c1_f * x1 + c2_f * x2, "Objective"
 
     # PuLP sanitizes constraint names (spaces, ':' ...), so we use simple
     # internal names and keep the readable label for display only.
     internal_names = {}
     for idx, c in enumerate(constraints_list):
+        a1_f = float(c["a1"])
+        a2_f = float(c["a2"])
+        b_f = float(c["b"])
+        lhs = a1_f * x1 + a2_f * x2
+        ctype = c["type"]
+
         name = f"ctr_{idx}"
         internal_names[c["label"]] = name
-        lhs = c["a1"] * x1 + c["a2"] * x2
 
-        if c["type"] == "<=":
-            prob += lhs <= c["b"], name
-        elif c["type"] == ">=":
-            prob += lhs >= c["b"], name
+        if ctype == "<=":
+            prob += (lhs <= b_f, name)
+        elif ctype == ">=":
+            prob += (lhs >= b_f, name)
         else:
-            prob += lhs == c["b"], name
+            prob += (lhs == b_f, name)
 
     prob.solve(pulp.PULP_CBC_CMD(msg=False))
 
-    status = pulp.LpStatus[prob.status]
-    if status != "Optimal":
-        return None, None, None, [], status
+    status_str = pulp.LpStatus[prob.status]
 
-    sol_x1 = pulp.value(x1)
-    sol_x2 = pulp.value(x2)
-    sol_z = pulp.value(prob.objective)
+    sol_x1 = pulp.value(x1) if pulp.value(x1) is not None else 0.0
+    sol_x2 = pulp.value(x2) if pulp.value(x2) is not None else 0.0
+    sol_z = pulp.value(prob.objective) if pulp.value(prob.objective) is not None else 0.0
 
-    # Sensitivity / Shadow Prices
     sensitivity_data = []
     for c in constraints_list:
         lbl = c["label"]
-        lhs_val = c["a1"] * sol_x1 + c["a2"] * sol_x2
-        slack = c["b"] - lhs_val if c["type"] == "<=" else lhs_val - c["b"]
+        a1_f = float(c["a1"])
+        a2_f = float(c["a2"])
+        b_f = float(c["b"])
+        ctype = c["type"]
+
+        lhs_val = a1_f * sol_x1 + a2_f * sol_x2
+        slack = b_f - lhs_val if ctype == "<=" else lhs_val - b_f
 
         # Shadow price from dual (only meaningful for continuous LP)
         shadow_price = 0.0
         name = internal_names[lbl]
-        if not is_int and name in prob.constraints:
-            shadow_price = prob.constraints[name].pi or 0.0
+        if not is_int_bool and name in prob.constraints:
+            try:
+                sp = prob.constraints[name].pi
+                if sp is not None:
+                    shadow_price = sp
+            except AttributeError:
+                shadow_price = 0.0
 
         sensitivity_data.append({
             "Contrainte": lbl,
-            "Formule": f"{c['a1']}x1 + {c['a2']}x2 {c['type']} {c['b']}",
+            "Formule": f"{a1_f}x1 + {a2_f}x2 {ctype} {b_f}",
             "Consommation": round(lhs_val, 2),
-            "Limite (b)": c["b"],
+            "Limite (b)": b_f,
             "Écart (Slack)": round(abs(slack), 2),
             "Statut": "Saturée (Goulot)" if abs(slack) < 1e-4 else "Non-saturée",
             "Prix d'Ombre (Dual)": round(shadow_price, 4)
         })
 
-    return sol_x1, sol_x2, sol_z, sensitivity_data, status
+    return sol_x1, sol_x2, sol_z, sensitivity_data, status_str
 
 
 # Execute Solution
@@ -207,8 +223,7 @@ x1_opt, x2_opt, z_opt, sens_df, solve_status = solve_lp_problem(
 st.subheader(f"📊 {prob_title}")
 
 if solve_status != "Optimal":
-    st.error(f"Aucune solution optimale trouvée (statut du solveur : {solve_status}).")
-    st.stop()
+    st.warning(f"⚠️ Statut du solveur : {solve_status}")
 
 col_res1, col_res2, col_res3 = st.columns(3)
 col_res1.metric("Variable x1 (Optimum)", f"{x1_opt:.2f}")
@@ -224,30 +239,31 @@ tab_geo, tab_sens, tab_code = st.tabs([
 with tab_geo:
     st.markdown("#### Représentation Graphique de la Région Admissible")
 
-    # Create Plotly Figure
     fig = go.Figure()
-    max_range = max(x1_opt * 1.8, x2_opt * 1.8, 50)
+    max_range = max(float(x1_opt) * 1.8, float(x2_opt) * 1.8, 50.0)
     x_vals = np.linspace(0, max_range, 300)
 
-    # Plot Constraint Lines
     for c in constraints:
-        if c["a2"] != 0:
-            y_line = (c["b"] - c["a1"] * x_vals) / c["a2"]
+        a1_f = float(c["a1"])
+        a2_f = float(c["a2"])
+        b_f = float(c["b"])
+
+        if a2_f != 0:
+            y_line = (b_f - a1_f * x_vals) / a2_f
             y_line = np.maximum(0, y_line)
             fig.add_trace(go.Scatter(
                 x=x_vals,
                 y=y_line,
                 mode='lines',
-                name=f"{c['label']} ({c['a1']}x1 + {c['a2']}x2 = {c['b']})"
+                name=f"{c['label']} ({a1_f}x1 + {a2_f}x2 = {b_f})"
             ))
-        elif c["a1"] != 0:
+        elif a1_f != 0:
             fig.add_vline(
-                x=c["b"] / c["a1"],
+                x=b_f / a1_f,
                 line_dash="dash",
                 annotation_text=c["label"]
             )
 
-    # Highlight Optimal Vertex
     fig.add_trace(go.Scatter(
         x=[x1_opt],
         y=[x2_opt],
