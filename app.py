@@ -217,9 +217,7 @@ def solve_lp_problem(c1, c2, obj_type, constraints_list, is_int):
 
 
 # Execute Solution
-x1_opt, x2_opt, z_opt, sens_df, solve_status = solve_lp_problem(
-    c1, c2, objective_type, constraints, is_integer
-)
+x1_opt, x2_opt, z_opt, sens_df, solve_status = solve_lp_problem(c1, c2, objective_type, constraints, is_integer)
 
 # --- MAIN DASHBOARD DISPLAY ---
 st.subheader(f"📊 {prob_title}")
