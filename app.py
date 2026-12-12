@@ -34,7 +34,7 @@ constraints = []
 is_integer = False
 prob_title = ""
 
-if mode == "📌 Cas d'Étude Présélectionnés (TP1 / TP2 / TP3)":
+if mode == "📌 Cas d'Étude (TP1 / TP2 / TP3)":
     selected_tp = st.sidebar.selectbox(
         "Choisir un exercice :",
         [
